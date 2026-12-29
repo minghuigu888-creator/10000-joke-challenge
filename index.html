@@ -1,0 +1,135 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17152b">
+<title>The 10,000 Joke Challenge</title>
+<style>
+:root{--bg:#11101f;--panel:#1d1b32;--panel2:#272440;--ink:#f7f5ff;--muted:#b8b4d3;--gold:#ffd166;--pink:#ff79a8;--line:#3b3858}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29244b 0,#11101f 48%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:auto;padding:24px 16px 60px}
+header{text-align:center;padding:24px 8px 18px}
+.kicker{color:var(--gold);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(2rem,7vw,3.5rem);line-height:1.05;margin:10px 0}
+.sub{color:var(--muted);margin:0}
+.score{background:linear-gradient(135deg,#30294f,#24213d);border:1px solid #554a78;border-radius:22px;padding:20px;margin:18px 0 22px;box-shadow:0 12px 32px #0005}
+.scoretop{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.big{font-size:clamp(2rem,8vw,3rem);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.small{color:var(--muted);font-size:.9rem}
+.track{height:12px;background:#11101f;border-radius:99px;overflow:hidden;margin-top:12px}
+.fill{height:100%;width:.4%;background:linear-gradient(90deg,var(--pink),var(--gold));border-radius:99px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input,select,textarea{width:100%;background:#141326;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+.controls input{flex:1 1 220px}
+button{border:0;border-radius:12px;padding:11px 15px;font:700 .95rem system-ui;cursor:pointer;background:var(--gold);color:#211b2d}
+button.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+h2{font-size:1.35rem;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;position:relative}
+.tag{font-size:.72rem;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.card p{margin:8px 0 0;white-space:pre-wrap}
+.card .meta{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:12px;color:var(--muted);font-size:.8rem}
+.star{background:transparent;color:var(--gold);padding:2px 6px;font-size:1.2rem}
+form{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
+label{font-size:.88rem;color:var(--muted);font-weight:650}
+textarea{min-height:90px;resize:vertical}
+.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:30px}
+@media(min-width:650px){main{padding-top:34px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">The great comedy mission</div>
+<h1>😂 The 10,000 Joke Challenge</h1>
+<p class="sub">One joke from you. Two jokes from me. Let's build the collection!</p>
+</header>
+<section class="score">
+<div class="scoretop"><div><div class="small">OUR CHALLENGE SCORE</div><div class="big"><span id="count">40</span> / 10,000</div></div><div class="small" id="remaining">9,960 jokes to go!</div></div>
+<div class="track"><div class="fill" id="progress"></div></div>
+</section>
+<div class="controls">
+<input id="search" type="search" placeholder="Search jokes…">
+<select id="filter" aria-label="Filter jokes"><option value="all">All jokes</option><option value="you">Your jokes</option><option value="me">My jokes</option><option value="faves">Favourites ★</option></select>
+<button class="secondary" id="export">Export collection</button>
+</div>
+<h2>Our joke collection</h2>
+<div class="grid" id="jokes"></div>
+<h2>Add a new joke</h2>
+<form id="addForm">
+<label for="who">Who told it?</label>
+<select id="who"><option value="you">You</option><option value="me">Me</option></select>
+<label for="joke">Joke (include the question and punchline)</label>
+<textarea id="joke" required placeholder="Why did…?"></textarea>
+<button type="submit">Add joke to collection (+1)</button>
+<p id="addedMessage" class="small" aria-live="polite">Every joke you add increases the score by 1.</p>
+</form>
+<footer>Jokes you add are saved in this browser on this device. Use “Export collection” to keep a backup.</footer>
+</main>
+<script>
+const starter = [
+["you","What do you get if you throw a piano down a building?","Major damage."],
+["you","A lion was finding food. He saw two people, one reading and one typing. He ate the reader. Why?","Even the king of the forest knew that writers cramp but readers digest."],
+["you","A farmer was standing in his field. What was he doing?","He heard that to win the Nobel Prize you need to be outstanding in your field."],
+["you","What’s the difference between illegal and unlawful?","Unlawful means against the law. Illegal means a sick bird — an ill eagle!"],
+["you","Where does a bird appear in golf?","When someone hits an eagle."],
+["you","Say “coast” five times quickly. What do you put in a toaster?","Bread!"],
+["you","A maid served salad without wearing clothes. Why?","His master told him to serve salad without dressing."],
+["you","A penguin thought he saw a polar bear… and it really was a polar bear!","The penguin had swum all the way to the Arctic."],
+["you","Why did the mint always go drunk?","Because he always drank a pint of beer."],
+["you","A man wore all his clothes in the wrong places. What did the bartender call him?","A misfit!"],
+["you","Teacher: How many ones are in two? Pupil: One!","“One-one two” has only one “one”!"],
+["you","Priest: Everyone pray! Everyone: Why?",""],
+["you","Why did the bad thief cut the legs of his bed?","He wanted to lie low."],
+["you","A Chihuahua wanted a toy. What did everyone bring?","A chewy doll."],
+["you","What does a cooked lamb can’t eat?","Bread with gluten — it's gluten-free!"],
+["you","A person wanted to be roasted. What happened?","They put him in an air fryer."],
+["you","A tap, a flamethrower and a bottle of ketchup were in a race.","The tap was running, the flamethrower was burning and the ketchup was catching up."],
+["you","How do you make a witch itch?","Remove the W."],
+["you","Why did Andromeda have good grades?","Because Andromeda starts and ends with an A."],
+["you","Why are tennis matches not nine minutes long?","Then they would be ninenis matches!"],
+["you","Why do seagulls fly over the sea?","If they flew over the bay, they would be bagels!"],
+["you","What’s the difference between a skydiver and a bad golfer?","The golfer goes “WHACK, argh!” The skydiver goes “ARGH, whack!”"],
+["you","Teacher asks for a rhyme about a place. What does the pupil say?","“In the sea is New York, but still my teacher is a dork.”"],
+["you","What goes “mooooooooz”?","A cow on a jet going backwards!"],
+["you","What do you call a deer without eyes?","No eye-deer."],
+["you","What do you call a deer without eyes and legs?","Still no eye-deer."],
+["you","What is always pronounced incorrectly?","“Incorrectly.”"],
+["you","A patient had £1,950 stuffed in his ear. Why that amount?","“I wasn’t feeling two grand.”"],
+["me","Why did the maths book look sad?","Because it had too many problems."],
+["me","Why can't your nose be 12 inches long?","Because then it would be a foot!"],
+["me","What do you call a sleeping dinosaur?","A dino-snore!"],
+["me","Why did the computer go to the doctor?","Because it had a virus."],
+["me","What do clouds wear under their clothes?","Thunderwear!"],
+["me","Why was the skeleton afraid to cross the road?","He didn't have the guts."],
+["me","What do you call cheese that isn't yours?","Nacho cheese!"],
+["me","Why did the bicycle fall over?","Because it was two-tired."],
+["me","What do you call a fish wearing a bowtie?","Sofishticated!"],
+["me","Why did the banana go to the hospital?","Because it wasn't peeling well."],
+["me","Why did the golfer bring two pairs of trousers?","In case he got a hole in one!"],
+["me","What do you call a factory that makes okay products?","A satisfactory!"]
+].map((x,i)=>({id:i+1,who:x[0],q:x[1],a:x[2],fav:false}));
+let jokes = JSON.parse(localStorage.getItem("jokeChallengeCollection")||"null") || starter;
+let total = jokes.length;
+const $=id=>document.getElementById(id);
+function save(){total=jokes.length;try{localStorage.setItem("jokeChallengeCollection",JSON.stringify(jokes));localStorage.setItem("jokeChallengeScore",String(total))}catch(e){}}
+function render(){
+$("count").textContent=total.toLocaleString();$("remaining").textContent=(10000-total).toLocaleString()+" jokes to go!";
+$("progress").style.width=Math.min(100,total/10000*100)+"%";
+const term=$("search").value.toLowerCase(),f=$("filter").value;
+const shown=jokes.filter(j=>(f==="all"||(f==="faves"?j.fav:j.who===f))&&(j.q+" "+j.a).toLowerCase().includes(term));
+$("jokes").innerHTML=shown.length?shown.map(j=>`<article class="card"><div class="tag">${j.who==="you"?"Your joke":"My joke"}</div><button class="star" title="Favourite" aria-label="Toggle favourite" data-star="${j.id}" style="position:absolute;right:10px;top:8px">${j.fav?"★":"☆"}</button><p><strong>${esc(j.q)}</strong></p>${j.a?`<p>${esc(j.a)}</p>`:""}<div class="meta"><span>Joke #${j.id}</span><span>${j.fav?"★ Favourite":" "}</span></div></article>`).join(""):'<div class="empty">No jokes found. Add one below!</div>';
+document.querySelectorAll("[data-star]").forEach(b=>b.addEventListener("click",()=>{const j=jokes.find(x=>x.id===Number(b.dataset.star));j.fav=!j.fav;save();render()}));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("search").addEventListener("input",render);$("filter").addEventListener("change",render);
+$("addForm").addEventListener("submit",e=>{e.preventDefault();const q=$("joke").value.trim();if(!q)return;if(jokes.length>=10000){alert("We reached 10,000 jokes!");return;}jokes.unshift({id:Math.max(0,...jokes.map(j=>j.id))+1,who:$("who").value,q,a:"",fav:false});$("joke").value="";save();render();$("addedMessage").textContent="Joke added! Our score is now "+total+" / 10,000.";});
+$("export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({score:total,jokes},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="10k-joke-collection.json";a.click();URL.revokeObjectURL(url)});
+render();
+</script>
+</body>
+</html>
